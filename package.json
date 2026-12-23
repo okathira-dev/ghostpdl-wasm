@@ -55,6 +55,7 @@
     "optimize:docker": "docker build --target optimized --output type=local,dest=dist .",
     "optimize:docker-cmd": "npm run optimize:docker",
     "optimize:docker-ps": "npm run optimize:docker",
+    "test": "node --test test/smoke.test.mjs",
     "deploy:dry": "npm publish --dry-run",
     "deploy": "npm publish --access public",
     "deploy:next": "npm publish --access public --tag next"
