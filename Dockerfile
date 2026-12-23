@@ -3,7 +3,7 @@ WORKDIR /src/ghostpdl
 COPY ghostpdl/ ./
 RUN NOCONFIGURE=1 sh ./autogen.sh
 
-FROM emscripten/emsdk:4.0.13 AS sdk
+FROM emscripten/emsdk:7.0.5 AS sdk
 WORKDIR /src
 
 FROM sdk AS optimize
