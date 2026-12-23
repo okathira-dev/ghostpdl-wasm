@@ -24,6 +24,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build:docker
       - run: npm test
+      - name: Check the optional Binaryen pass
+        if: github.event_name == 'pull_request'
+        run: npm run optimize:docker
       - run: npm pack --dry-run
 
       - uses: actions/upload-artifact@v7

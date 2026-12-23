@@ -11,7 +11,7 @@ Provenance provides a cryptographically verifiable link from the published packa
 - the source repository and the exact commit that produced it,
 - the GitHub Actions workflow/job that built and published it.
 
-To verify a release, open the npm package page for that version and view its Provenance. Confirm that it references this repository (okathira/ghostpdl-wasm), the exact commit SHA that published the version, and the GitHub Actions workflow defined in .github/workflows/release.yml.
+To verify a release, open the npm package page for that version and view its Provenance. Confirm that it references this repository (okathira-dev/ghostpdl-wasm), the exact commit SHA that published the version, and the GitHub Actions workflow defined in .github/workflows/release.yml.
 
 ## Installation
 
@@ -97,47 +97,57 @@ The published artifacts are built with the following key options:
 
 In short, `Module.FS` and `Module.callMain` are preserved for the usage shown above, and Ghostscript drivers are limited to the listed file-output devices.
 
-## How to test locally
+## Build and test
 
-This repository uses a git submodule for GhostPDL.
+Use Node.js 24, npm, Git and Docker with BuildKit and Linux containers.
+On Windows, check out the submodule with LF line endings.
 
-### Build with Docker on Windows
-
-```bash
-npm run build:docker-cmd
+```sh
+git -c core.autocrlf=false submodule update --init --depth 1
+npm ci
+npm run build:docker
+npm test
+npm pack --dry-run
 ```
 
-### Use as a npm package
+Docker generates the configure script with Autoconf and Automake, then
+builds only the Ghostscript target with the SDK pinned in the Dockerfile.
+It exports `dist/gs.js` and `dist/gs.wasm`. The same commands run on pull
+requests and release tags. Releases reuse the tested artifacts.
 
-To verify the package locally before publishing to npm, install it from the source directory into another project.
+The tests check TypeScript consumers, both JS entry points and the runtime
+version. They convert PostScript to PDF, rewrite that PDF, render it to PNG
+and check the dimensions and sample pixels.
 
-1. Register the package globally with `npm link`:
+For a native Linux build with the matching Emscripten SDK, Autoconf,
+Automake and Make available, run `npm run build` instead of the Docker build.
+To compare a second optimization pass, run `npm run optimize:docker` after
+building. This writes `dist/gs.binaryen.wasm` using the SDK's wasm-opt.
 
-   ```sh
-   npm link
-   ```
+## Dependency updates
 
-   This makes `@okathira/ghostpdl-wasm` available as a global link.
+Git stores a commit for the GhostPDL submodule. `ghostpdl.version` records
+the corresponding release number. To stage both for a specific newer
+release, use Bash and the version as spelled by Artifex, for example:
 
-2. In the project where you want to test the package, link it as a dependency:
+```sh
+bash scripts/update-ghostpdl.sh 10.08.1
+```
 
-   ```sh
-   npm link @okathira/ghostpdl-wasm
-   ```
+With no argument the script uses the authenticated GitHub CLI to find the
+latest [stable distribution](https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/latest)
+and fetches the matching `ghostpdl-X.Y.Z` source tag. It rejects release
+candidates and downgrades.
 
-   To remove the link later, run `npm unlink @okathira/ghostpdl-wasm` in the consumer project and `npm unlink` in this repository if needed.
+The **Update GhostPDL** workflow runs on Mondays or on manual dispatch from
+the default branch. It pushes a versioned branch and opens a PR. The
+organization and repository must allow GitHub Actions to create pull
+requests. If that step is blocked, use the comparison link in the job
+summary to open the PR. A maintainer may need to approve the CI run for
+a PR created by the workflow token.
 
-After linking, import `@okathira/ghostpdl-wasm` in the consumer project as you would with the published package.
-
-## TODO
-
-- [x] Optimize artifacts
-  - [x] ghostscript build options
-  - [x] emscripten build options
-  - [x] Closure Compiler
-- [ ] Auto-update dependencies on GitHub Actions
-- [x] Add type definitions
-- [ ] Optimize build process (e.g. remove apt-get install)
+Dependabot checks npm, GitHub Actions and Docker weekly. Review and merge
+updates separately from publishing a version tag.
 
 ## License
 
