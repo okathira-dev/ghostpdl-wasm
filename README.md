@@ -124,6 +124,31 @@ Automake and Make available, run `npm run build` instead of the Docker build.
 To compare a second optimization pass, run `npm run optimize:docker` after
 building. This writes `dist/gs.binaryen.wasm` using the SDK's wasm-opt.
 
+## Dependency updates
+
+Git stores a commit for the GhostPDL submodule. `ghostpdl.version` records
+the corresponding release number. To stage both for a specific newer
+release, use Bash and the version as spelled by Artifex, for example:
+
+```sh
+bash scripts/update-ghostpdl.sh 10.08.1
+```
+
+With no argument the script uses the authenticated GitHub CLI to find the
+latest [stable distribution](https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/latest)
+and fetches the matching `ghostpdl-X.Y.Z` source tag. It rejects release
+candidates and downgrades.
+
+The **Update GhostPDL** workflow runs on Mondays or on manual dispatch from
+the default branch. It pushes a versioned branch and opens a PR. The
+organization and repository must allow GitHub Actions to create pull
+requests. If that step is blocked, use the comparison link in the job
+summary to open the PR. A maintainer may need to approve the CI run for
+a PR created by the workflow token.
+
+Dependabot checks npm, GitHub Actions and Docker weekly. Review and merge
+updates separately from publishing a version tag.
+
 ## License
 
 ### ghostpdl-wasm (this WASM package)

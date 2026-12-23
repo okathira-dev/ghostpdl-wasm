@@ -1,0 +1,51 @@
+name: Update GhostPDL
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-ghostpdl
+
+jobs:
+  update:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Resolve the latest stable release
+        run: bash scripts/update-ghostpdl.sh
+
+      - name: Propose a version bump
+        run: |
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          version=$(cat ghostpdl.version)
+          branch="deps/ghostpdl-$version"
+          title="Update GhostPDL to $version"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$branch?expand=1"
+
+          # Respect a maintainer's decision to close a previous proposal.
+          existing=$(gh pr list --head "$branch" --state all --limit 1 --json url --jq '.[0].url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Already proposed in $existing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ -z "$(git ls-remote --heads origin "refs/heads/$branch")" ]]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "$title"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          echo "[Review GhostPDL $version]($url)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --base "$GITHUB_REF_NAME" --head "$branch" --title "$title" \
+            --body "Update the submodule and expected runtime version to [ghostpdl-$version](https://github.com/ArtifexSoftware/ghostpdl/tree/ghostpdl-$version)."
