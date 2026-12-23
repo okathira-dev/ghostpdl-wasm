@@ -106,12 +106,15 @@ On Windows, check out the submodule with LF line endings.
 git -c core.autocrlf=false submodule update --init --depth 1
 npm ci
 npm run build:docker
+npm test
 npm pack --dry-run
 ```
 
 Docker generates the configure script with Autoconf and Automake, then
 builds only the Ghostscript target with the SDK pinned in the Dockerfile.
-It exports `dist/gs.js` and `dist/gs.wasm`. For a native Linux build with the matching Emscripten SDK, Autoconf,
+It exports `dist/gs.js` and `dist/gs.wasm`. The tests verify the pinned Ghostscript version and convert PostScript to PDF and PNG.
+
+For a native Linux build with the matching Emscripten SDK, Autoconf,
 Automake and Make available, run `npm run build` instead of the Docker build.
 To compare a second optimization pass, run `npm run optimize:docker` after
 building. This writes `dist/gs.binaryen.wasm` using the SDK's wasm-opt.

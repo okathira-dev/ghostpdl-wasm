@@ -25,6 +25,7 @@ jobs:
 
       - run: npm ci --ignore-scripts
       - run: npm run build:docker
+      - run: npm test
 
       - uses: actions/upload-artifact@v7
         with:
