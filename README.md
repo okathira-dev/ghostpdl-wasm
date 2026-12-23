@@ -97,47 +97,24 @@ The published artifacts are built with the following key options:
 
 In short, `Module.FS` and `Module.callMain` are preserved for the usage shown above, and Ghostscript drivers are limited to the listed file-output devices.
 
-## How to test locally
+## Build and test
 
-This repository uses a git submodule for GhostPDL.
+Use Node.js 24, npm, Git and Docker with BuildKit and Linux containers.
+On Windows, check out the submodule with LF line endings.
 
-### Build with Docker on Windows
-
-```bash
-npm run build:docker-cmd
+```sh
+git -c core.autocrlf=false submodule update --init --depth 1
+npm ci
+npm run build:docker
+npm pack --dry-run
 ```
 
-### Use as a npm package
-
-To verify the package locally before publishing to npm, install it from the source directory into another project.
-
-1. Register the package globally with `npm link`:
-
-   ```sh
-   npm link
-   ```
-
-   This makes `@okathira/ghostpdl-wasm` available as a global link.
-
-2. In the project where you want to test the package, link it as a dependency:
-
-   ```sh
-   npm link @okathira/ghostpdl-wasm
-   ```
-
-   To remove the link later, run `npm unlink @okathira/ghostpdl-wasm` in the consumer project and `npm unlink` in this repository if needed.
-
-After linking, import `@okathira/ghostpdl-wasm` in the consumer project as you would with the published package.
-
-## TODO
-
-- [x] Optimize artifacts
-  - [x] ghostscript build options
-  - [x] emscripten build options
-  - [x] Closure Compiler
-- [ ] Auto-update dependencies on GitHub Actions
-- [x] Add type definitions
-- [ ] Optimize build process (e.g. remove apt-get install)
+Docker generates the configure script with Autoconf and Automake, then
+builds only the Ghostscript target with the SDK pinned in the Dockerfile.
+It exports `dist/gs.js` and `dist/gs.wasm`. For a native Linux build with the matching Emscripten SDK, Autoconf,
+Automake and Make available, run `npm run build` instead of the Docker build.
+To compare a second optimization pass, run `npm run optimize:docker` after
+building. This writes `dist/gs.binaryen.wasm` using the SDK's wasm-opt.
 
 ## License
 
