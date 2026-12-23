@@ -149,6 +149,19 @@ a PR created by the workflow token.
 Dependabot checks npm, GitHub Actions and Docker weekly. Review and merge
 updates separately from publishing a version tag.
 
+## Publishing a release
+
+Update the npm package version and lockfile together. Push a tag matching
+`v` plus the exact version in `package.json`. For example, `1.2.0` requires
+`v1.2.0` and publishes to `latest`. A version such as `1.2.0-rc.1` requires
+`v1.2.0-rc.1` and publishes to `next` as a prerelease.
+
+The workflow checks the tag before building, publishes the tested package
+to npm, then creates the GitHub Release with the same artifacts. If only
+the GitHub Release fails, use **Re-run failed jobs** while the artifacts
+are still available. Re-running every job would try to publish the same
+npm version twice.
+
 ## License
 
 ### ghostpdl-wasm (this WASM package)
