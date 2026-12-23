@@ -1,3 +1,5 @@
+/// <reference types="emscripten" />
+
 interface GhostscriptModule extends EmscriptenModule {
   callMain(args?: string[]): number;
   FS: typeof FS;

@@ -11,7 +11,7 @@ Provenance provides a cryptographically verifiable link from the published packa
 - the source repository and the exact commit that produced it,
 - the GitHub Actions workflow/job that built and published it.
 
-To verify a release, open the npm package page for that version and view its Provenance. Confirm that it references this repository (okathira/ghostpdl-wasm), the exact commit SHA that published the version, and the GitHub Actions workflow defined in .github/workflows/release.yml.
+To verify a release, open the npm package page for that version and view its Provenance. Confirm that it references this repository (okathira-dev/ghostpdl-wasm), the exact commit SHA that published the version, and the GitHub Actions workflow defined in .github/workflows/release.yml.
 
 ## Installation
 
@@ -112,7 +112,12 @@ npm pack --dry-run
 
 Docker generates the configure script with Autoconf and Automake, then
 builds only the Ghostscript target with the SDK pinned in the Dockerfile.
-It exports `dist/gs.js` and `dist/gs.wasm`. The tests verify the pinned Ghostscript version and convert PostScript to PDF and PNG.
+It exports `dist/gs.js` and `dist/gs.wasm`. The same commands run on pull
+requests and release tags. Releases reuse the tested artifacts.
+
+The tests check TypeScript consumers, both JS entry points and the runtime
+version. They convert PostScript to PDF, rewrite that PDF, render it to PNG
+and check the dimensions and sample pixels.
 
 For a native Linux build with the matching Emscripten SDK, Autoconf,
 Automake and Make available, run `npm run build` instead of the Docker build.
