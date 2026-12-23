@@ -146,8 +146,12 @@ requests. If that step is blocked, use the comparison link in the job
 summary to open the PR. A maintainer may need to approve the CI run for
 a PR created by the workflow token.
 
-Dependabot checks npm, GitHub Actions and Docker weekly. Review and merge
-updates separately from publishing a version tag.
+Dependabot checks npm, GitHub Actions and Docker weekly. A single npm
+patch update in one verified Dependabot commit that only modifies
+`package.json` or `package-lock.json` is eligible for GitHub auto-merge.
+The required `check` must pass on the current base. Other updates need
+manual review. To hold an eligible PR, disable auto-merge on that PR.
+Merging to `main` does not create a tag or publish an npm release.
 
 ## License
 
