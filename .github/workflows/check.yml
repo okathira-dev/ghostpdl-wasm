@@ -2,40 +2,32 @@ name: check
 
 on:
   workflow_call:
-
   pull_request:
-    # すべてのブランチに対するPRで実行
-    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    container: emscripten/emsdk:4.0.13
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - name: Checkout (with submodules)
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Install dependencies for build checks
-        run: npm ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
 
-      - name: Build
-        run: ./compile.sh
+      - run: npm ci --ignore-scripts
+      - run: npm run build:docker
 
-      - name: Verify outputs exist
-        run: |
-          test -f dist/gs.js
-          test -f dist/gs.wasm
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wasm-build
+          if-no-files-found: error
           path: |
             dist/gs.js
             dist/gs.wasm

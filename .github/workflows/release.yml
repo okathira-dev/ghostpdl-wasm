@@ -11,27 +11,25 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    container: emscripten/emsdk:4.0.13
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - name: Checkout (with submodules)
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Build
-        run: ./compile.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
 
-      - name: Verify outputs exist
-        run: |
-          test -f dist/gs.js
-          test -f dist/gs.wasm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:docker
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wasm-build
+          if-no-files-found: error
           path: |
             dist/gs.js
             dist/gs.wasm
@@ -57,7 +55,7 @@ jobs:
           fi
 
       - name: Download artifacts from check
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: wasm-build
           path: dist

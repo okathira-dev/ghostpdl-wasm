@@ -1,0 +1,7 @@
+**
+!ghostpdl/
+!ghostpdl/**
+ghostpdl/.git
+!compile.sh
+!optimize_with_binaryen.sh
+!dist/gs.wasm
