@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { PNG } from "pngjs";
 import loadGhostscript from "@okathira/ghostpdl-wasm";
 import loadDirect from "@okathira/ghostpdl-wasm/gs.js";
 
@@ -33,8 +34,17 @@ showpage
   const pdf = await convert("input.ps", ps, "pdfwrite", "page.pdf");
   assert.equal(pdf.toString("ascii", 0, 5), "%PDF-");
 
-  const png = await convert("page.pdf", pdf, "png16m", "page.png");
-  assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a");
-  assert.equal(png.readUInt32BE(16), 48);
-  assert.equal(png.readUInt32BE(20), 36);
+  const rewritten = await convert("page.pdf", pdf, "pdfwrite", "copy.pdf");
+  const png = await convert("copy.pdf", rewritten, "png16m", "page.png");
+  const { width, height, data } = PNG.sync.read(png);
+  assert.equal(width, 48);
+  assert.equal(height, 36);
+
+  // PostScript's origin is at the bottom left, PNG's at the top left.
+  function pixel(x, y) {
+    const offset = 4 * (y * width + x);
+    return [...data.subarray(offset, offset + 4)];
+  }
+  assert.deepEqual(pixel(10, 26), [0, 0, 0, 255]);
+  assert.deepEqual(pixel(10, 10), [255, 255, 255, 255]);
 });
