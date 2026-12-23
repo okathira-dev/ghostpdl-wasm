@@ -40,24 +40,27 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/okathira/ghostpdl-wasm"
+    "url": "git+https://github.com/okathira-dev/ghostpdl-wasm"
   },
   "bugs": {
-    "url": "https://github.com/okathira/ghostpdl-wasm/issues"
+    "url": "https://github.com/okathira-dev/ghostpdl-wasm/issues"
   },
-  "homepage": "https://github.com/okathira/ghostpdl-wasm",
+  "homepage": "https://github.com/okathira-dev/ghostpdl-wasm",
   "scripts": {
-    "build:docker-ps": "docker run --rm -v ${pwd}:/src emscripten/emsdk:4.0.13 bash -lc './compile.sh'",
-    "build:docker-cmd": "docker run --rm -v %cd%:/src emscripten/emsdk:4.0.13 bash -lc './compile.sh'",
-    "build": "./compile.sh",
-    "optimize:docker-ps": "docker run --rm -v ${pwd}:/src emscripten/emsdk:4.0.13 bash -lc './optimize_with_binaryen.sh'",
-    "optimize:docker-cmd": "docker run --rm -v %cd%:/src emscripten/emsdk:4.0.13 bash -lc './optimize_with_binaryen.sh'",
-    "optimize": "./optimize_with_binaryen.sh",
+    "build": "bash compile.sh",
+    "build:docker": "docker build --output type=local,dest=dist .",
+    "build:docker-cmd": "npm run build:docker",
+    "build:docker-ps": "npm run build:docker",
+    "optimize": "bash optimize_with_binaryen.sh",
+    "optimize:docker": "docker build --target optimized --output type=local,dest=dist .",
+    "optimize:docker-cmd": "npm run optimize:docker",
+    "optimize:docker-ps": "npm run optimize:docker",
+    "test": "node --test",
     "deploy:dry": "npm publish --dry-run",
     "deploy": "npm publish --access public",
     "deploy:next": "npm publish --access public --tag next"
   },
   "dependencies": {
-    "@types/emscripten": "^1.41.5"
+    "@types/emscripten": "^1.41.6"
   }
 }

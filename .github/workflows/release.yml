@@ -6,44 +6,23 @@ on:
       - "v*"
 
 permissions:
-  contents: write # create release and upload assets
-  id-token: write # npm provenance
+  contents: read
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    container: emscripten/emsdk:4.0.13
-    steps:
-      - name: Checkout (with submodules)
-        uses: actions/checkout@v4
-        with:
-          submodules: true
-          fetch-depth: 0
-
-      - name: Build
-        run: ./compile.sh
-
-      - name: Verify outputs exist
-        run: |
-          test -f dist/gs.js
-          test -f dist/gs.wasm
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: wasm-build
-          path: |
-            dist/gs.js
-            dist/gs.wasm
+    uses: ./.github/workflows/check.yml
 
   release:
-    needs: [check]
+    needs: check
+    permissions:
+      contents: write
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Determine release type
         id: release_meta
@@ -57,13 +36,13 @@ jobs:
           fi
 
       - name: Download artifacts from check
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: wasm-build
           path: dist
 
       - name: Create GitHub Release and upload assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
@@ -73,9 +52,9 @@ jobs:
             dist/gs.wasm
 
       - name: Setup Node.js for npm publish
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
 
       - name: Publish to npm (with provenance)
